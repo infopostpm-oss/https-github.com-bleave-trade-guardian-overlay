@@ -1,0 +1,305 @@
+<title>Stundenzettel Vorlage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work, a printed form to fill in
+   IDEA the real GMS Stundenzettel sheet on a desk, editable in place
+   PICTURE the A4 sheet itself, full size, every field live
+   COLOUR desk grey ground, white paper, ink black, GMS red #a50021, form blue #1f3a93
+   TYPE Arial-like system sans (matches the printed form)
+   LAYOUT toolbar band on top, the sheet below; on a phone the sheet scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#e6e4e0,#1b1a19);--ink:light-dark(#1a1a1a,#ecebe8);--muted:light-dark(#5d5b57,#a9a6a0);--red:#a50021;--panel:light-dark(#ffffff,#262523);--line:light-dark(#c9c6c0,#3b3936)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:20px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.top p{margin:0;color:var(--muted);font-size:14px;max-width:60ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools label{font-size:14px;color:var(--muted)}
+select,button{font:inherit;font-size:15px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.primary:hover{background:#87001b;border-color:#87001b}
+#msg{max-width:1240px;margin:8px auto 0;font-size:14px;min-height:20px;color:var(--muted)}
+#msg.err{color:#c0392b}
+.desk{overflow-x:auto;padding-bottom:40px}
+.paper{width:794px;margin:0 auto;background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:38px 45px 30px;font-size:12px;position:relative}
+.paper input{font:inherit;color:#111;background:transparent;border:0;border-bottom:1px solid transparent;width:100%;padding:1px 2px;outline:none;font-size:12px}
+.paper input:hover{background:#fff7d6}
+.paper input:focus{background:#fff3bf;border-bottom-color:#a50021}
+.hd{display:grid;grid-template-columns:150px 170px 90px 1fr;gap:0 10px;align-items:start}
+.copies{font-size:9px;line-height:1.75}
+.co{color:#1f3a93;font-size:11px;line-height:1.5}
+.co b{color:#a50021;font-size:13px}
+.co u{color:#1f3a93}
+.logo{width:84px;height:84px}
+.firm{display:flex;gap:30px;margin-top:10px;font-size:11px}
+.firm span:last-child{border-bottom:1px solid #111;min-width:230px}
+.tiny{font-size:7px;color:#333}
+h2{font-size:20px;margin:26px 0 14px}
+.meta{display:grid;grid-template-columns:120px 170px 120px 1fr;gap:12px 10px;align-items:end;font-size:12px}
+.meta b{font-weight:700}
+.meta input{border-bottom:1px solid #111}
+table{border-collapse:collapse;width:100%}
+.hrs{margin-top:16px}
+.hrs td,.hrs th{border:1px solid #111;height:21px;padding:0 2px;font-weight:400;text-align:left;font-size:12px}
+.hrs .n{width:170px}
+.hrs .lbl{width:42px;font-size:7px;vertical-align:top}
+.hrs input{text-align:center}
+.hrs .nm input{text-align:left}
+.hrs .sum{text-align:center}
+.thick{border-top:2px solid #111 !important}
+.tot{display:grid;grid-template-columns:212px 100px;border:2px solid #111;border-top:0;width:312px;height:23px;align-items:center}
+.tot span{padding:0 3px}
+.tot b{text-align:center;border-left:1px solid #111;height:100%;display:flex;align-items:center;justify-content:center}
+.tot input{text-align:center;font-weight:700}
+.auto{font-size:12px;color:#555;display:flex;gap:6px;align-items:center;margin-top:4px}
+.mat{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin:4px 0 10px}
+.box{min-height:0;height:18px;min-width:0;width:auto;padding:0 6px;border:1px solid #111;border-radius:0;background:#fff;color:#111;font-size:12px}
+.box[aria-pressed=true]{background:#111;color:#fff}
+.act td,.act th{border:1px solid #111;height:21px;padding:0 3px;font-weight:400;text-align:left;font-size:12px}
+.act .c1{width:90px}.act .c2{width:75px}
+.act td.t{border-top:0;border-bottom:0}
+.act tr:last-child td.t{border-bottom:1px solid #111}
+.act .b input{font-weight:700}
+.foot{margin-top:16px;font-size:12px}
+.sig{display:grid;grid-template-columns:200px 1fr 200px;gap:24px;margin-top:46px;align-items:end}
+.sig div{border-top:0}
+.sig input{border-bottom:1px solid #111}
+.sig .line{border-bottom:1px solid #111;height:20px;font-size:12px;padding:1px 2px}
+.ag{display:flex;gap:16px;align-items:end;margin-top:12px}
+.ag .line{flex:1;border-bottom:1px solid #111;height:18px;max-width:300px}
+.note{max-width:794px;margin:12px auto 0;font-size:13px;color:var(--muted)}
+@media(max-width:600px){h1{font-size:28px}}
+@media print{.band,.note,#msg{display:none}.desk{padding:0}.paper{box-shadow:none}}
+</style>
+<header class="band">
+ <div class="top">
+  <div><h1>Stundenzettel</h1><p>Alle gelb hinterlegten Felder direkt im Blatt anklicken und ändern. Stunden werden automatisch summiert. Danach als PDF speichern.</p></div>
+  <div class="tools">
+   <label for="preset">Vorlage</label>
+   <select id="preset">
+    <option value="leer">Leer (neu)</option>
+    <option value="a44">Bau 44 a – Montage</option>
+    <option value="b55">Bau 55 – Montage</option>
+    <option value="c44" selected>Bau 44 c UG – Montage</option>
+    <option value="e44">Bau 44 c UG – Erschwernisse</option>
+   </select>
+   <button id="today" type="button">Datum heute</button>
+   <button id="pdf" class="primary" type="button">Als PDF speichern</button>
+  </div>
+ </div>
+ <div id="msg" role="status"></div>
+</header>
+<div class="desk">
+ <div class="paper" id="paper">
+  <div class="hd">
+   <div class="copies">Original (weiß)<br>Durchschlag (gelb)<br>Durchschlag (grün)<br>Durchschlag (blau)</div>
+   <div class="copies">für Kunde<br>für Kundenrechnung<br>für Nachunternehmerrechnung<br>für Monteur/Nachunternehmer</div>
+   <img class="logo" alt="GMS Logo" src="data:image/png;base64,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">
+   <div class="co"><b>GMS Line Solutions GmbH</b><br>Gustav Str. 11<br>90762 Fürth<br>Tel. 0152 / 53661912<br><u>gmslinesolutions@gmail.com</u></div>
+  </div>
+  <div class="firm"><span>Ausführende Montagefirma</span><span>GMS Line Solutions GmbH</span></div>
+  <div class="tiny" style="margin-left:172px">Nachunternehmer</div>
+  <h2>Stundenzettel</h2>
+  <div class="meta">
+   <b>Auftraggeber (AG):</b><input id="ag">
+   <span>Auftrags-Nr. des AG:</span><input id="auftrag" style="text-align:center">
+   <b>Projekt-Nr.: (AN)</b><input id="projekt">
+   <b>Baustelle:</b><input id="bau">
+  </div>
+  <table class="hrs" id="hrs"></table>
+  <div class="tot"><span>Gesamt Stunden</span><b><input id="total" aria-label="Gesamt Stunden"></b></div>
+  <label class="auto"><input type="checkbox" id="auto" style="width:auto"> automatisch aus den Tagesstunden berechnen</label>
+  <div style="font-weight:700;margin-top:8px">Ausgeführte Arbeiten, Tätigkeitsnachweis</div>
+  <div class="mat"><span>Material an den Kunden weiter berechnen?</span><button class="box" id="ja" type="button" aria-pressed="false">ja</button><button class="box" id="nein" type="button" aria-pressed="false">nein</button></div>
+  <table class="act"><thead><tr><th class="c1">BT / Achse</th><th class="c2">Menge</th><th>Benennung / Art der Tätigkeit</th></tr></thead><tbody id="act"></tbody></table>
+  <div class="foot">Das Material befindet sich in einem einwandfreien Zustand und wurde ordnungsgemäß montiert.</div>
+  <div class="ag"><span>Die Richtigkeit wird bescheinigt.</span><span style="margin-left:40px">Name Auftraggeber</span><span class="line"></span></div>
+  <div class="tiny" style="margin-left:470px">in Blockschrift</div>
+  <div class="sig">
+   <div><input id="ort"><div class="tiny">Ort/Datum</div></div>
+   <div><div class="line">GMS Line /</div><div class="tiny">Unterschrift AN</div></div>
+   <div><div class="line"></div><div class="tiny">Unterschrift AG</div></div>
+  </div>
+ </div>
+ <p class="note">Fettgedruckt werden automatisch Zeilen mit BT / Achse und Zeilen, die mit „Ausführung“ beginnen. Dein Entwurf bleibt in diesem Browser gespeichert.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const DAYS = ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.'];
+const NROWS = 16, NP = 6;
+const P2 = ['Fayziev, Navruzjon', 'Akhadov, Manuchekhr'];
+const base = (o) => Object.assign({
+  ag: 'Rudolf Fritz GmbH', auftrag: '225405', projekt: 'RA11326506', bau: '', blatt: '1', kw: '',
+  names: [...P2, '', '', '', ''], hours: Array.from({length: NP}, () => Array(7).fill('')),
+  zus: Array.from({length: NP}, () => ['', '']), dates: Array(7).fill(''),
+  auto: true, total: '', ja: false, nein: false, rows: [], ort: 'Rastatt, den ' + today()
+}, o);
+const rows = (list) => list.map(r => ({bt: r[0] || '', menge: r[1] || '', text: r[2] || ''}));
+const PRESETS = {
+  leer: () => base({names: Array(NP).fill(''), ag: '', auftrag: '', projekt: ''}),
+  a44: () => base({bau: 'Gaggenau Bau 44 a', kw: '26 - 31', auto: false, total: '139', rows: rows([
+    ['Bau 44 a', '415 Stck', 'Montage Schilder Bau 44 a'], ['', '', '415 Stück x 15 min = 104 Stunden'], [],
+    ['Bau 44 a', '43 Stck', 'Durchbruch Bohrungen'], ['', '', '43 Stück = 30 Stunden'], [],
+    ['Bau 44 a', '', '2-Komponentenkleber Montage Anker'], ['', '', '5 Stunden'], [],
+    ['', '', 'Ausführung KW 26 bis KW 31']])}),
+  b55: () => base({bau: 'Gaggenau Bau 55', kw: '32 - 35', auto: false, total: '26', rows: rows([
+    ['Bau 55', '104 Stck', 'Montage Schilder Bau 55'], ['', '', '104 Stück x 15 min = 26 Stunden'], [],
+    ['', '', 'Ausführung KW 32 bis KW 35']])}),
+  c44: () => { const s = base({bau: 'Gaggenau Bau 44 c', kw: '32 - 40', rows: rows([
+    ['Bau 44 c UG', '122 Stck', 'Montage Schilder Bau 44 c UG'], ['', '', '122 Stück = 31 Stunden'], [],
+    ['Bau 44 c UG', '23 Stck', 'Durchbruch Bohrungen'], ['', '', '23 Stück = 19 Stunden'], [],
+    ['', '', 'Ausführung KW 32 bis KW 40']])}); s.hours[0][0] = '25'; s.hours[1][0] = '25'; return s; },
+  e44: () => { const s = base({bau: 'Gaggenau Bau 44 c UG', kw: '32 - 40', rows: rows([
+    ['Bau 44 c UG', '', 'Mehraufwand durch Erschwernisse Bau 44 c UG'],
+    ['', '', 'Klärungen und Abstimmungen zu den Leuchtenpositionen mit den'],
+    ['', '', 'zuständigen Ansprechpartnern vor Ort, dadurch Unterbrechungen und'],
+    ['', '', 'Wartezeiten'],
+    ['', '', 'Wiederholtes Anfahren der Einsatzorte mit Material und Hebebühnen,'],
+    ['', '', 'da die Arbeiten nicht durchgehend ausgeführt werden konnten'],
+    ['', '', 'Abstimmungen mit dem laufenden Staplerverkehr, Arbeiten nur nach'],
+    ['', '', 'Freigabe der Verkehrswege möglich, dadurch Unterbrechungen'], [],
+    ['', '', 'Ausführung KW 32 bis KW 40']])}); s.hours[0][0] = '50'; s.hours[1][0] = '50'; return s; }
+};
+function today() { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+const num = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = n => n.toFixed(2).replace('.', ',');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const isBold = r => !!r.bt.trim() || /^(Ausführung|Mehraufwand)/.test(r.text.trim());
+const KEY = 'gms-stundenzettel-v1';
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
+if (!state || !state.hours) state = PRESETS.c44();
+let presetSel = state._preset || 'c44';
+
+function padRows() { while (state.rows.length < NROWS) state.rows.push({bt: '', menge: '', text: ''}); state.rows.length = NROWS; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(state, {_preset: presetSel}))); } catch (e) {} }
+function dayTotals() { return DAYS.map((_, d) => state.hours.reduce((a, h) => a + num(h[d]), 0)); }
+function grand() { return state.auto ? dayTotals().reduce((a, b) => a + b, 0) : num(state.total); }
+
+function render() {
+  padRows();
+  for (const k of ['ag', 'auftrag', 'projekt', 'bau', 'ort']) $(k).value = state[k];
+  let h = `<tr><td colspan="2" class="nm"><span style="display:flex;gap:8px;align-items:center">Blatt <input data-f="blatt" style="width:36px;text-align:center" value="${esc(state.blatt)}"> KW <input data-f="kw" style="width:90px" value="${esc(state.kw)}"></span></td>`
+    + DAYS.map(d => `<td style="width:52px">${d}</td>`).join('') + `<td colspan="2" style="text-align:center">Zuschlag</td></tr>`
+    + `<tr><td colspan="2" style="text-align:right;font-size:7px;vertical-align:bottom">Datum</td>`
+    + state.dates.map((v, d) => `<td><input data-f="dates" data-d="${d}" value="${esc(v)}" aria-label="Datum ${DAYS[d]}" style="font-size:10px"></td>`).join('')
+    + `<td style="text-align:center;width:36px">25 %</td><td style="text-align:center;width:36px">50 %</td></tr>`;
+  for (let p = 0; p < NP; p++) {
+    h += `<tr><td class="lbl">Name</td><td class="nm n"><input data-f="names" data-p="${p}" value="${esc(state.names[p])}" aria-label="Name ${p + 1}"></td>`
+      + state.hours[p].map((v, d) => `<td><input inputmode="decimal" data-f="hours" data-p="${p}" data-d="${d}" value="${esc(v)}" aria-label="Stunden ${DAYS[d]} Person ${p + 1}"></td>`).join('')
+      + state.zus[p].map((v, z) => `<td><input inputmode="decimal" data-f="zus" data-p="${p}" data-d="${z}" value="${esc(v)}" aria-label="Zuschlag"></td>`).join('') + '</tr>';
+  }
+  h += `<tr class="thick"><td colspan="2" class="thick" style="border-width:2px">Gesamt Stunden pro Tag</td>`
+    + DAYS.map((_, d) => `<td class="sum thick" id="dt${d}"></td>`).join('') + `<td class="thick"></td><td class="thick"></td></tr>`;
+  $('hrs').innerHTML = h;
+  $('act').innerHTML = state.rows.map((r, i) => `<tr class="${isBold(r) ? 'b' : ''}" id="ar${i}"><td><input data-f="rows" data-i="${i}" data-k="bt" value="${esc(r.bt)}" aria-label="BT Zeile ${i + 1}"></td><td><input data-f="rows" data-i="${i}" data-k="menge" value="${esc(r.menge)}" aria-label="Menge Zeile ${i + 1}"></td><td class="t"><input data-f="rows" data-i="${i}" data-k="text" value="${esc(r.text)}" aria-label="Tätigkeit Zeile ${i + 1}"></td></tr>`).join('');
+  $('auto').checked = state.auto;
+  $('ja').setAttribute('aria-pressed', state.ja); $('nein').setAttribute('aria-pressed', state.nein);
+  $('ja').textContent = (state.ja ? '☒' : '☐') + ' ja'; $('nein').textContent = (state.nein ? '☒' : '☐') + ' nein';
+  $('preset').value = presetSel;
+  totals();
+}
+function totals() {
+  const t = dayTotals();
+  t.forEach((v, d) => { const c = $('dt' + d); if (c) c.textContent = v ? fmt(v) : '-'; });
+  const tot = $('total');
+  tot.readOnly = state.auto;
+  if (state.auto) tot.value = fmt(grand()); else if (document.activeElement !== tot) tot.value = state.total ? fmt(num(state.total)) : '';
+}
+document.addEventListener('input', e => {
+  const el = e.target, f = el.dataset.f;
+  if (['ag', 'auftrag', 'projekt', 'bau', 'ort'].includes(el.id)) state[el.id] = el.value;
+  else if (el.id === 'total') state.total = el.value;
+  else if (f === 'blatt' || f === 'kw') state[f] = el.value;
+  else if (f === 'dates') state.dates[+el.dataset.d] = el.value;
+  else if (f === 'names') state.names[+el.dataset.p] = el.value;
+  else if (f === 'hours') state.hours[+el.dataset.p][+el.dataset.d] = el.value;
+  else if (f === 'zus') state.zus[+el.dataset.p][+el.dataset.d] = el.value;
+  else if (f === 'rows') { const r = state.rows[+el.dataset.i]; r[el.dataset.k] = el.value; $('ar' + el.dataset.i).className = isBold(r) ? 'b' : ''; }
+  else return;
+  totals(); save();
+});
+$('auto').addEventListener('change', e => { state.auto = e.target.checked; if (!state.auto) state.total = String(dayTotals().reduce((a, b) => a + b, 0) || ''); totals(); save(); });
+$('ja').onclick = () => { state.ja = !state.ja; if (state.ja) state.nein = false; render(); save(); };
+$('nein').onclick = () => { state.nein = !state.nein; if (state.nein) state.ja = false; render(); save(); };
+$('preset').onchange = e => { presetSel = e.target.value; state = PRESETS[presetSel](); render(); save(); msg('Vorlage geladen.'); };
+$('today').onclick = () => { const m = state.ort.match(/^(.*?den)\s/); state.ort = (m ? m[1] : 'Rastatt, den') + ' ' + today(); render(); save(); };
+function msg(t, err) { const m = $('msg'); m.textContent = t; m.className = err ? 'err' : ''; }
+
+function buildPdf() {
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit: 'mm', format: 'a4'});
+  const T = (s, x, y, o = {}) => { doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.sz || 9); doc.setTextColor(o.c || '#111111'); doc.text(String(s), x, y, o.a ? {align: o.a} : undefined); };
+  const L = (x1, y1, x2, y2, w = 0.2) => { doc.setLineWidth(w); doc.setDrawColor('#111111'); doc.line(x1, y1, x2, y2); };
+  const R = (x, y, w, h, lw = 0.2) => { doc.setLineWidth(lw); doc.setDrawColor('#111111'); doc.rect(x, y, w, h); };
+  const fit = (s, w, sz) => { doc.setFontSize(sz); let t = String(s); while (t && doc.getTextWidth(t) > w) t = t.slice(0, -1); return t; };
+  ['Original (weiß)', 'Durchschlag (gelb)', 'Durchschlag (grün)', 'Durchschlag (blau)'].forEach((t, i) => T(t, 15, 16 + i * 4, {sz: 6}));
+  ['für Kunde', 'für Kundenrechnung', 'für Nachunternehmerrechnung', 'für Monteur/Nachunternehmer'].forEach((t, i) => T(t, 52, 16 + i * 4, {sz: 6}));
+  doc.addImage(document.querySelector('.logo').src, 'PNG', 104, 10, 24, 24);
+  T('GMS Line Solutions GmbH', 136, 15, {b: 1, sz: 10, c: '#a50021'});
+  ['Gustav Str. 11', '90762 Fürth', 'Tel. 0152 / 53661912', 'gmslinesolutions@gmail.com'].forEach((t, i) => T(t, 136, 20 + i * 4.5, {sz: 8, c: '#1f3a93'}));
+  doc.setDrawColor('#1f3a93'); doc.setLineWidth(0.15); doc.line(136, 34.3, 136 + doc.getTextWidth('gmslinesolutions@gmail.com'), 34.3);
+  T('Ausführende Montagefirma', 15, 42, {sz: 8}); T('GMS Line Solutions GmbH', 66, 42, {sz: 8}); L(66, 43, 122, 43); T('Nachunternehmer', 66, 45.5, {sz: 4.5});
+  T('Stundenzettel', 15, 57, {b: 1, sz: 14});
+  T('Auftraggeber (AG):', 15, 68, {b: 1, sz: 8.5}); T(fit(state.ag, 44, 8.5), 60, 68, {sz: 8.5}); L(60, 69, 106, 69);
+  T('Auftrags-Nr. des AG:', 108, 68, {sz: 8.5}); T(state.auftrag, 171, 68, {sz: 8.5, a: 'center'}); L(146, 69, 195, 69);
+  T('Projekt-Nr.: (AN)', 15, 77, {b: 1, sz: 8.5}); T(fit(state.projekt, 44, 8.5), 60, 77, {sz: 8.5}); L(60, 78, 106, 78);
+  T('Baustelle:', 108, 77, {b: 1, sz: 8.5}); T(fit(state.bau, 48, 8.5), 146, 77, {sz: 8.5}); L(146, 78, 195, 78);
+  // Stundentabelle
+  const y0 = 85, xd = 70, dw = 15, xz = 175, zw = 10, rh = 5.5;
+  T('Blatt   ' + state.blatt, 15, y0 + 4, {sz: 8.5}); T('KW   ' + state.kw, 69, y0 + 4, {sz: 8.5, a: 'right'});
+  R(xd, y0, 105, 2 * rh, 0.5); R(xz, y0, 20, 2 * rh, 0.5);
+  DAYS.forEach((d, i) => { const x = xd + i * dw; L(x, y0, x, y0 + 2 * rh); T(d, x + 1, y0 + 4, {sz: 8.5}); if (state.dates[i]) T(fit(state.dates[i], dw - 1, 6.5), x + dw / 2, y0 + rh + 4, {sz: 6.5, a: 'center'}); });
+  L(xd, y0 + rh, 195, y0 + rh); T('Datum', xd - 1, y0 + 2 * rh - 0.8, {sz: 4.5, a: 'right'});
+  T('Zuschlag', xz + 1, y0 + 4, {sz: 8.5}); L(xz + zw, y0 + rh, xz + zw, y0 + 2 * rh); T('25 %', xz + zw / 2, y0 + rh + 4, {sz: 7, a: 'center'}); T('50 %', xz + zw + zw / 2, y0 + rh + 4, {sz: 7, a: 'center'});
+  const yp = y0 + 2 * rh;
+  for (let p = 0; p < NP; p++) {
+    const y = yp + p * rh;
+    R(15, y, 15, rh); R(30, y, 40, rh); T('Name', 15.5, y + 1.8, {sz: 4.5});
+    if (state.names[p]) T(fit(state.names[p], 38, 8.5), 50, y + 4, {sz: 8.5, a: 'center'});
+    for (let d = 0; d < 7; d++) { R(xd + d * dw, y, dw, rh); const v = state.hours[p][d]; if (String(v).trim()) T(fmt(num(v)), xd + d * dw + dw / 2, y + 4, {sz: 8.5, a: 'center'}); }
+    for (let z = 0; z < 2; z++) { R(xz + z * zw, y, zw, rh); const v = state.zus[p][z]; if (String(v).trim()) T(fmt(num(v)), xz + z * zw + zw / 2, y + 4, {sz: 7, a: 'center'}); }
+  }
+  const yg = yp + NP * rh, dt = dayTotals();
+  R(15, yg, 180, rh, 0.5); T('Gesamt Stunden pro Tag', 16, yg + 4, {sz: 8.5});
+  for (let d = 0; d < 7; d++) { L(xd + d * dw, yg, xd + d * dw, yg + rh); T(dt[d] ? fmt(dt[d]) : '-', xd + d * dw + dw / 2, yg + 4, {sz: 8.5, a: 'center'}); }
+  L(xz, yg, xz, yg + rh); L(xz + zw, yg, xz + zw, yg + rh);
+  const yt = yg + rh; R(15, yt, 85, rh, 0.5); L(xd, yt, xd, yt + rh); T('Gesamt Stunden', 16, yt + 4, {sz: 8.5}); T(fmt(grand()), 85, yt + 4, {sz: 9, b: 1, a: 'center'});
+  T('Ausgeführte Arbeiten, Tätigkeitsnachweis', 15, yt + 10.5, {b: 1, sz: 8.5});
+  const ym = yt + 16; T('Material an den Kunden weiter berechnen?', 90, ym, {sz: 8.5});
+  [['ja', 157, state.ja], ['nein', 172, state.nein]].forEach(([t, x, on]) => { R(x, ym - 3.3, 4, 4); if (on) { L(x + .6, ym - 2.7, x + 3.4, ym + .1); L(x + 3.4, ym - 2.7, x + .6, ym + .1); } T(t, x + 5.5, ym, {sz: 8.5}); });
+  // Tätigkeiten
+  const ya = ym + 5, ar = 5.2;
+  R(15, ya, 20, ar); R(35, ya, 20, ar); R(55, ya, 140, ar);
+  T('BT / Achse', 16, ya + 3.7, {sz: 8.5}); T('Menge', 36, ya + 3.7, {sz: 8.5}); T('Benennung / Art der Tätigkeit', 56, ya + 3.7, {sz: 8.5});
+  state.rows.forEach((r, i) => { const y = ya + ar + i * ar; R(15, y, 20, ar); R(35, y, 20, ar);
+    if (r.bt) T(fit(r.bt, 19, 7.5), 16, y + 3.7, {sz: 7.5}); if (r.menge) T(fit(r.menge, 19, 8.5), 45, y + 3.7, {sz: 8.5, a: 'center'});
+    if (r.text) T(fit(r.text, 138, 8.5), 56, y + 3.7, {sz: 8.5, b: isBold(r)}); });
+  const ye = ya + ar * (NROWS + 1); R(55, ya + ar, 140, ar * NROWS);
+  T('Das Material befindet sich in einem einwandfreien Zustand und wurde ordnungsgemäß montiert.', 15, ye + 7, {sz: 8.5});
+  T('Die Richtigkeit wird bescheinigt.', 15, ye + 15, {sz: 8.5}); T('Name Auftraggeber', 88, ye + 15, {sz: 8.5}); L(118, ye + 15.5, 195, ye + 15.5); T('in Blockschrift', 150, ye + 18, {sz: 4.5});
+  const ys = ye + 33;
+  T(fit(state.ort, 54, 8.5), 15, ys - 1, {sz: 8.5}); L(15, ys, 72, ys); T('Ort/Datum', 15, ys + 3, {sz: 4.5});
+  T('GMS Line /', 88, ys - 1, {sz: 8.5}); L(88, ys, 135, ys); T('Unterschrift AN', 88, ys + 3, {sz: 4.5});
+  L(148, ys, 195, ys); T('Unterschrift AG', 148, ys + 3, {sz: 4.5});
+  return doc;
+}
+let dl = null;
+(async () => { try { dl = await window.claude?.use?.('downloads'); } catch (e) { dl = null; } })();
+$('pdf').onclick = async () => {
+  if (!window.jspdf) { msg('PDF-Baustein lädt noch – bitte gleich noch einmal klicken.', 1); return; }
+  const doc = buildPdf();
+  const name = ('Stundenzettel ' + state.bau + ' KW ' + state.kw).replace(/[^\wäöüÄÖÜß .-]+/g, '').replace(/\s+/g, '_') + '.pdf';
+  if (!dl) { msg('Speichern ist in dieser Ansicht nicht verfügbar. Öffne die Seite in claude.ai im Browser.', 1); return; }
+  try { await dl.save({filename: name, data: doc.output('blob')}); msg('PDF gespeichert: ' + name); }
+  catch (e) { msg(e && e.code === 'declined' ? 'Speichern abgebrochen.' : 'Speichern nicht möglich (' + (e && e.code || 'Fehler') + ').', e && e.code !== 'declined'); }
+};
+render();
+}
+</script>
